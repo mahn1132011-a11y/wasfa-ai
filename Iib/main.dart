@@ -15,7 +15,6 @@ class WasfaAiApp extends StatelessWidget {
     return MaterialApp(
       title: 'وصفة AI',
       debugShowCheckedModeBanner: false,
-      // دعم اللغة العربية واتجاه RTL
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
@@ -26,14 +25,12 @@ class WasfaAiApp extends StatelessWidget {
       theme: ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: const Color(0xFF0B0F1A),
-        fontFamily: 'NotoNaskhArabic',
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF6C5CE7),
           brightness: Brightness.dark,
         ),
       ),
       builder: (context, child) {
-        // فرض اتجاه RTL على كل الشاشات
         return Directionality(
           textDirection: TextDirection.rtl,
           child: child!,
