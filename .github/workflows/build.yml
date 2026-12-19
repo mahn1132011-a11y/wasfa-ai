@@ -29,14 +29,14 @@ jobs:
       - name: Create Flutter project structure
         run: flutter create --org com.wasfa --project-name wasfa_ai .
 
-      # --- تحديث إصدار Kotlin إلى 2.0.20 (لتوافق مع flutter_tts 4.2.5) ---
+      # --- تحديث إصدار Kotlin إلى 2.2.0 لحل مشكلة عدم التوافق ---
       - name: Update Kotlin Gradle Plugin
         run: |
           if [ -f android/settings.gradle ]; then
-            sed -i 's/id "org.jetbrains.kotlin.android" version ".*"/id "org.jetbrains.kotlin.android" version "2.0.20"/' android/settings.gradle
+            sed -i 's/id "org.jetbrains.kotlin.android" version ".*"/id "org.jetbrains.kotlin.android" version "2.2.0"/' android/settings.gradle
           fi
           if [ -f android/build.gradle ]; then
-            sed -i "s/ext.kotlin_version = '.*'/ext.kotlin_version = '2.0.20'/" android/build.gradle
+            sed -i "s/ext.kotlin_version = '.*'/ext.kotlin_version = '2.2.0'/" android/build.gradle
           fi
       # -------------------------------------------------------------
 
