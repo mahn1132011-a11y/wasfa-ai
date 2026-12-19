@@ -26,6 +26,20 @@ jobs:
           channel: 'stable'
           cache: true
 
+      # --- الخطوة الجديدة والمهمة ---
+      # إنشاء هيكل مشروع Flutter كامل (مجلدات android, ios, etc.)
+      - name: Create Flutter project structure
+        run: |
+          # إنشاء المشروع الأساسي
+          flutter create --org com.wasfa --project-name wasfa_ai .
+          # نسخ ملفاتك الأصلية فوق الهيكل الذي تم إنشاؤه
+          # (هذا يفترض أن ملفاتك في جذر المستودع)
+          cp -r lib/main.dart lib/main.dart
+          cp -r lib/screens lib/screens
+          # نسخ ملف pubspec.yaml الخاص بك
+          cp -r pubspec.yaml pubspec.yaml
+      # -----------------------------
+
       - name: Install dependencies
         run: flutter pub get
 
