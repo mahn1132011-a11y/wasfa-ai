@@ -29,16 +29,17 @@ jobs:
       - name: Create Flutter project structure
         run: flutter create --org com.wasfa --project-name wasfa_ai .
 
+      # --- تحديث إصدار Kotlin إلى 2.0.20 (لتوافق مع flutter_tts 4.2.5) ---
       - name: Update Kotlin Gradle Plugin
         run: |
           if [ -f android/settings.gradle ]; then
-            sed -i 's/id "org.jetbrains.kotlin.android" version ".*"/id "org.jetbrains.kotlin.android" version "1.9.10"/' android/settings.gradle
+            sed -i 's/id "org.jetbrains.kotlin.android" version ".*"/id "org.jetbrains.kotlin.android" version "2.0.20"/' android/settings.gradle
           fi
           if [ -f android/build.gradle ]; then
-            sed -i "s/ext.kotlin_version = '.*'/ext.kotlin_version = '1.9.10'/" android/build.gradle
+            sed -i "s/ext.kotlin_version = '.*'/ext.kotlin_version = '2.0.20'/" android/build.gradle
           fi
+      # -------------------------------------------------------------
 
-      # --- الخطوة الجديدة: تحويل صورتك إلى أيقونة أندرويد بكل المقاسات ---
       - name: Setup App Icon
         run: |
           pip install pillow
@@ -61,7 +62,6 @@ jobs:
 
           img = Image.open(src).convert("RGBA")
 
-          # قصّ الصورة مربعة من المنتصف بدون تمديد
           w, h = img.size
           m = min(w, h)
           left = (w - m) // 2
@@ -82,14 +82,12 @@ jobs:
               resized = img.resize((size, size), Image.LANCZOS)
               resized.save(f"{p}/ic_launcher.png")
 
-              # نسخة دائرية (لقوائم التشغيل القديمة)
               round_img = resized.copy()
               mask = Image.new("L", (size, size), 0)
               ImageDraw.Draw(mask).ellipse([0, 0, size - 1, size - 1], fill=255)
               round_img.putalpha(mask)
               round_img.save(f"{p}/ic_launcher_round.png")
 
-          # إزالة الأيقونات التكيفية القديمة حتى تُستخدم صورنا بشكل مباشر
           anydpi = "android/app/src/main/res/mipmap-anydpi-v26"
           if os.path.exists(anydpi):
               import shutil
@@ -97,7 +95,6 @@ jobs:
 
           print("App icons generated successfully!")
           EOF
-      # -----------------------------------------------------------------
 
       - name: Install dependencies
         run: flutter pub get
