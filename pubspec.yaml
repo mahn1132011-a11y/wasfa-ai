@@ -9,22 +9,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # التخزين المحلي (يعمل بدون إنترنت)
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
   shared_preferences: ^2.2.2
   path_provider: ^2.1.1
-  # توليد PDF بالعربية
-  pdf: ^3.10.0
-  printing: ^5.12.0
-  # تصدير CSV/Excel
-  flutter_csv: ^1.0.2
-  # تحويل الواجهة إلى صورة
-  widget_to_img: ^0.1.0
-  # الصوت (TTS)
   flutter_tts: ^4.0.2
-  # مشاركة الملفات
   share_plus: ^7.2.1
-  # أيقونات
-  cupertino_icons: ^1.0.6
 
 dev_dependencies:
   flutter_test:
@@ -33,10 +24,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/audio/
-    - assets/fonts/
-  fonts:
-    - family: NotoNaskhArabic
-      fonts:
-        - asset: assets/fonts/NotoNaskhArabic-Regular.ttf
