@@ -29,6 +29,11 @@ jobs:
       - name: Create Flutter project structure
         run: flutter create --org com.wasfa --project-name wasfa_ai .
 
+      - name: Update Kotlin version
+        run: |
+          sed -i 's/id "org.jetbrains.kotlin.android" version "[^"]*"/id "org.jetbrains.kotlin.android" version "1.9.24"/' android/settings.gradle
+          cat android/settings.gradle
+
       - name: Setup App Icon
         run: |
           pip install pillow
