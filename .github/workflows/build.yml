@@ -29,19 +29,75 @@ jobs:
       - name: Create Flutter project structure
         run: flutter create --org com.wasfa --project-name wasfa_ai .
 
-      # --- الخطوة الجديدة والمهمة ---
-      # تحديث إصدار Kotlin Gradle Plugin ليتوافق مع مكتبة flutter_tts
       - name: Update Kotlin Gradle Plugin
         run: |
-          # تحديث الإصدار في ملف settings.gradle (الخاص بـ Flutter 3.19+)
           if [ -f android/settings.gradle ]; then
             sed -i 's/id "org.jetbrains.kotlin.android" version ".*"/id "org.jetbrains.kotlin.android" version "1.9.10"/' android/settings.gradle
           fi
-          # تحديث الإصدار في ملف build.gradle (للتوافق مع الإصدارات الأقدم)
           if [ -f android/build.gradle ]; then
             sed -i "s/ext.kotlin_version = '.*'/ext.kotlin_version = '1.9.10'/" android/build.gradle
           fi
-      # -----------------------------
+
+      # --- الخطوة الجديدة: تحويل صورتك إلى أيقونة أندرويد بكل المقاسات ---
+      - name: Setup App Icon
+        run: |
+          pip install pillow
+          python3 - << 'EOF'
+          import os, glob
+          from PIL import Image, ImageDraw, ImageFilter
+
+          icon_dir = "assets/icon"
+          exts = ("*.png", "*.jpg", "*.jpeg", "*.webp")
+          files = []
+          for e in exts:
+              files.extend(glob.glob(os.path.join(icon_dir, e)))
+
+          if not files:
+              print("No custom icon found in assets/icon/, keeping Flutter default icon.")
+              raise SystemExit(0)
+
+          src = files[0]
+          print(f"Using custom icon: {src}")
+
+          img = Image.open(src).convert("RGBA")
+
+          # قصّ الصورة مربعة من المنتصف بدون تمديد
+          w, h = img.size
+          m = min(w, h)
+          left = (w - m) // 2
+          top = (h - m) // 2
+          img = img.crop((left, top, left + m, top + m))
+
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+
+          for folder, size in sizes.items():
+              p = f"android/app/src/main/res/{folder}"
+              os.makedirs(p, exist_ok=True)
+              resized = img.resize((size, size), Image.LANCZOS)
+              resized.save(f"{p}/ic_launcher.png")
+
+              # نسخة دائرية (لقوائم التشغيل القديمة)
+              round_img = resized.copy()
+              mask = Image.new("L", (size, size), 0)
+              ImageDraw.Draw(mask).ellipse([0, 0, size - 1, size - 1], fill=255)
+              round_img.putalpha(mask)
+              round_img.save(f"{p}/ic_launcher_round.png")
+
+          # إزالة الأيقونات التكيفية القديمة حتى تُستخدم صورنا بشكل مباشر
+          anydpi = "android/app/src/main/res/mipmap-anydpi-v26"
+          if os.path.exists(anydpi):
+              import shutil
+              shutil.rmtree(anydpi)
+
+          print("App icons generated successfully!")
+          EOF
+      # -----------------------------------------------------------------
 
       - name: Install dependencies
         run: flutter pub get
