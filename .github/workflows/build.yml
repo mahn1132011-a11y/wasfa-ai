@@ -29,23 +29,12 @@ jobs:
       - name: Create Flutter project structure
         run: flutter create --org com.wasfa --project-name wasfa_ai .
 
-      # --- تحديث إصدار Kotlin إلى 2.2.0 لحل مشكلة عدم التوافق ---
-      - name: Update Kotlin Gradle Plugin
-        run: |
-          if [ -f android/settings.gradle ]; then
-            sed -i 's/id "org.jetbrains.kotlin.android" version ".*"/id "org.jetbrains.kotlin.android" version "2.2.0"/' android/settings.gradle
-          fi
-          if [ -f android/build.gradle ]; then
-            sed -i "s/ext.kotlin_version = '.*'/ext.kotlin_version = '2.2.0'/" android/build.gradle
-          fi
-      # -------------------------------------------------------------
-
       - name: Setup App Icon
         run: |
           pip install pillow
           python3 - << 'EOF'
-          import os, glob
-          from PIL import Image, ImageDraw, ImageFilter
+          import os, glob, shutil
+          from PIL import Image, ImageDraw
 
           icon_dir = "assets/icon"
           exts = ("*.png", "*.jpg", "*.jpeg", "*.webp")
@@ -54,12 +43,11 @@ jobs:
               files.extend(glob.glob(os.path.join(icon_dir, e)))
 
           if not files:
-              print("No custom icon found in assets/icon/, keeping Flutter default icon.")
+              print("No custom icon found, keeping default.")
               raise SystemExit(0)
 
           src = files[0]
           print(f"Using custom icon: {src}")
-
           img = Image.open(src).convert("RGBA")
 
           w, h = img.size
@@ -90,10 +78,9 @@ jobs:
 
           anydpi = "android/app/src/main/res/mipmap-anydpi-v26"
           if os.path.exists(anydpi):
-              import shutil
               shutil.rmtree(anydpi)
 
-          print("App icons generated successfully!")
+          print("Icons generated successfully!")
           EOF
 
       - name: Install dependencies
