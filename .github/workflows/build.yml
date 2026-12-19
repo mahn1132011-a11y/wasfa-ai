@@ -29,6 +29,20 @@ jobs:
       - name: Create Flutter project structure
         run: flutter create --org com.wasfa --project-name wasfa_ai .
 
+      # --- الخطوة الجديدة والمهمة ---
+      # تحديث إصدار Kotlin Gradle Plugin ليتوافق مع مكتبة flutter_tts
+      - name: Update Kotlin Gradle Plugin
+        run: |
+          # تحديث الإصدار في ملف settings.gradle (الخاص بـ Flutter 3.19+)
+          if [ -f android/settings.gradle ]; then
+            sed -i 's/id "org.jetbrains.kotlin.android" version ".*"/id "org.jetbrains.kotlin.android" version "1.9.10"/' android/settings.gradle
+          fi
+          # تحديث الإصدار في ملف build.gradle (للتوافق مع الإصدارات الأقدم)
+          if [ -f android/build.gradle ]; then
+            sed -i "s/ext.kotlin_version = '.*'/ext.kotlin_version = '1.9.10'/" android/build.gradle
+          fi
+      # -----------------------------
+
       - name: Install dependencies
         run: flutter pub get
 
